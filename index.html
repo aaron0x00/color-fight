@@ -2928,6 +2928,11 @@ function netLobby(title, sub, code) {
   lobbyList.innerHTML = '';
   lobbyEl.classList.remove('hidden');
 }
+function netLobbyError(msg) {
+  lobbyCode.textContent = '----';
+  lobbyStart.classList.add('hidden');
+  lobbySub.innerHTML = `${esc(msg)}<br><br>Multiplayer only works when the game is opened from the PC running <b>node server.js</b> (for example <b>http://192.168.1.20:8124</b>). The published GitHub Pages site can only play solo.`;
+}
 function netRenderRoster(msg) {
   const rows = [];
   if (msg.host) rows.push(`<div class="lobby-row"><span class="dot" style="background:#c8ff3d"></span>${esc(msg.host)}<span class="tag">host</span></div>`);
@@ -2956,7 +2961,7 @@ async function netHostLobby() {
     ws.onclose = () => { if (net.ws === ws) netDisconnected('Connection to the server closed.'); };
     netSend({ t: 'host', name: draft.name || 'Host' });
   } catch (err) {
-    lobbySub.textContent = err.message;
+    netLobbyError(err.message);
   }
 }
 async function netJoinLobby(code) {
@@ -2971,7 +2976,7 @@ async function netJoinLobby(code) {
     ws.onclose = () => { if (net.ws === ws) netDisconnected('Connection to the host closed.'); };
     netSend({ t: 'join', code, name: draft.name || 'Player' });
   } catch (err) {
-    lobbySub.textContent = err.message;
+    netLobbyError(err.message);
   }
 }
 function netDisconnected(reason) {
