@@ -170,6 +170,8 @@ kbd{
 .music-vol{display:flex;align-items:center;gap:8px;flex:1;font-size:11px;font-weight:800;letter-spacing:.12em;color:#9aa5c4;text-transform:uppercase}
 .music-vol input{flex:1;accent-color:var(--accent)}
 .music-empty{font-size:12px;color:#707b99;text-align:center;padding:8px 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.music-add{cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .bot-row{display:flex;align-items:center;gap:10px;background:#0b0f1e;border:1px solid var(--line);border-radius:14px;padding:8px 10px}
 .bot-row button{
   width:30px;height:30px;flex:0 0 auto;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);
@@ -577,8 +579,8 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
     <p class="res-sub">Pick a track or add your own songs.</p>
     <div class="music-list" id="musicList"></div>
     <div class="music-ctrl">
-      <button class="btn-ghost" id="musicAdd" type="button">+ Add songs</button>
-      <input type="file" id="musicFile" accept="audio/*" multiple hidden />
+      <label class="btn-ghost music-add" for="musicFile">+ Add songs</label>
+      <input type="file" id="musicFile" accept="audio/*" multiple class="sr-only" />
       <label class="music-vol">Vol <input type="range" id="musicVol" min="0" max="100" value="45" /></label>
     </div>
     <div class="res-actions">
@@ -861,6 +863,9 @@ function updateStartUI() {
   $('#mpHint').textContent = draft.mp === 'host' ? 'you host · friends join with a code'
     : draft.mp === 'join' ? 'enter the host code'
     : 'same Wi‑Fi · LAN';
+  $('#playBtn').innerHTML = draft.mp === 'host' ? 'Open lobby <span class="arrow">→</span>'
+    : draft.mp === 'join' ? 'Join room <span class="arrow">→</span>'
+    : 'Play now <span class="arrow">→</span>';
   botRange.max = String(maxBotsFor(draft.map));
   botNum.max = String(maxBotsFor(draft.map));
   botRange.value = String(draft.bots);
@@ -3675,7 +3680,6 @@ $('#musicBtn').addEventListener('click', openMusicMenu);
 $('#musicLink').addEventListener('click', openMusicMenu);
 $('#pauseMusicBtn').addEventListener('click', openMusicMenu);
 $('#musicClose').addEventListener('click', closeMusicMenu);
-$('#musicAdd').addEventListener('click', () => $('#musicFile').click());
 $('#musicFile').addEventListener('change', (e) => {
   const files = Array.from(e.target.files || []);
   e.target.value = '';
